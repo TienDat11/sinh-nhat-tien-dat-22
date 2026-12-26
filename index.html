@@ -458,6 +458,12 @@ h2 em{background-image:linear-gradient(currentColor,currentColor);
 .hero h1{line-height:1.06;padding:.08em 0 .14em}
 .hero h1 .thin{line-height:1.3;margin-bottom:.1em;padding-bottom:.1em}
 
+
+/* Sửa hình lời mời bị ẩn: bỏ clip-path mở màn, dùng reveal thường */
+.invite-photo.reveal{clip-path:none;opacity:0;transform:translateY(36px);
+  transition:opacity 1s ease,transform 1s cubic-bezier(.22,1,.36,1)}
+.invite-photo.reveal.in{opacity:1;transform:none}
+
 @media (prefers-reduced-motion:reduce){
   .detail-row,.countdown div,.letter-row,.rsvp-choices button{opacity:1;transform:none}
   .invite-photo.reveal{clip-path:none}}
@@ -609,7 +615,7 @@ h2 em{background-image:linear-gradient(currentColor,currentColor);
   <div class="wrap invite-grid">
     <figure class="invite-photo reveal">
       <img src="assets/invite-letter.webp" data-par="0.06" alt="Bì thư giấy ngà với ngọn nến vàng đồng" loading="lazy">
-      <figcaption>Bánh kem đã sẵn sàng, chỉ chờ người đến cắt.</figcaption>
+      <figcaption>Một ngọn nến, một lời mời, chỉ chờ người đến.</figcaption>
     </figure>
     <div class="reveal">
       <p class="eyebrow"><span class="no">05</span>Lời mời</p>
