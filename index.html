@@ -413,6 +413,50 @@ h2{position:relative}
 .candles .flame{animation:flick .16s ease-in-out infinite alternate,glowPulse 2.6s ease-in-out infinite}
 @keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 14px rgba(245,196,81,.75))}
   50%{filter:drop-shadow(0 0 26px rgba(245,196,81,1))}}
+
+/* ---------- Scroll effects ---------- */
+.detail-row{opacity:0;transform:translateX(-26px);
+  transition:opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1)}
+.detail-rows.in .detail-row{opacity:1;transform:none}
+.detail-rows.in .detail-row:nth-child(2){transition-delay:.14s}
+.detail-rows.in .detail-row:nth-child(3){transition-delay:.28s}
+.countdown div{opacity:0;transform:translateY(24px);
+  transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.countdown.in div{opacity:1;transform:none}
+.countdown.in div:nth-child(2){transition-delay:.1s}
+.countdown.in div:nth-child(3){transition-delay:.2s}
+.countdown.in div:nth-child(4){transition-delay:.3s}
+.letter-row{opacity:0;transform:translateX(-30px);
+  transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+.letter-row:nth-child(even){transform:translateX(30px)}
+.letters.in .letter-row{opacity:1;transform:none}
+.letters.in .letter-row:nth-child(2){transition-delay:.12s}
+.letters.in .letter-row:nth-child(3){transition-delay:.24s}
+.letters.in .letter-row:nth-child(4){transition-delay:.36s}
+.letters.in .letter-row:nth-child(5){transition-delay:.48s}
+.letters.in .letter-row:nth-child(6){transition-delay:.6s}
+.invite-photo{overflow:hidden}
+.invite-photo img{transform:scale(1.16) translateY(var(--par,0px));will-change:transform}
+.invite-photo.reveal{clip-path:inset(0 0 100% 0);opacity:1;transform:none;
+  transition:clip-path 1.25s cubic-bezier(.65,0,.25,1)}
+.invite-photo.reveal.in{clip-path:inset(0 0 0 0)}
+.hero-media{overflow:visible}
+.age-ghost{will-change:transform}
+h2 em{background-image:linear-gradient(currentColor,currentColor);
+  background-size:0% 2px;background-repeat:no-repeat;background-position:0 96%;
+  transition:background-size 1.2s cubic-bezier(.22,1,.36,1) .35s}
+.reveal.in h2 em,h2.reveal.in em{background-size:100% 2px}
+.rsvp-choices button{opacity:0;transform:translateY(30px);
+  transition:opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1),background .35s,border-color .35s}
+.rsvp-choices.in button{opacity:1;transform:none}
+.rsvp-choices.in button:nth-child(2){transition-delay:.13s}
+.rsvp-choices.in button:nth-child(3){transition-delay:.26s}
+.rail-progress{height:2px;background:var(--line-light);margin:0 var(--pad);position:relative}
+.rail-progress i{position:absolute;left:0;top:0;bottom:0;width:18%;background:var(--gold)}
+@media (prefers-reduced-motion:reduce){
+  .detail-row,.countdown div,.letter-row,.rsvp-choices button{opacity:1;transform:none}
+  .invite-photo.reveal{clip-path:none}}
+
 @media (prefers-reduced-motion:reduce){.dust{display:none}.envelope{animation:none}}
 
 @media (prefers-reduced-motion:reduce){.rail .portrait,.big-quote .w{opacity:1;transform:none}}
@@ -460,7 +504,7 @@ h2{position:relative}
       <p class="scroll-cue">Cuộn xuống</p>
     </div>
     <figure class="hero-media rise d2">
-      <span class="age-ghost" aria-hidden="true">22</span>
+      <span class="age-ghost" data-par="-0.14" aria-hidden="true">22</span>
       <video id="cakeVideo" autoplay muted loop playsinline poster="assets/cake-poster-vertical.webp"
              aria-label="Video bánh kem sinh nhật lung linh">
         <source src="assets/birthday-animation.mp4" type="video/mp4">
@@ -522,7 +566,8 @@ h2{position:relative}
       Thiếu một người là buổi tiệc thiếu một nửa tiếng cười.</p>
   </div>
   <div class="rail reveal" id="guestRail"></div>
-  <p class="rail-hint">Kéo ngang để xem hết hội mình →</p>
+  <div class="rail-progress" aria-hidden="true"><i id="railBar"></i></div>
+  <p class="rail-hint" style="margin-top:var(--s3)">Kéo ngang để xem hết hội mình →</p>
 </section>
 
 <!-- ================= TÌNH BẠN ================= -->
@@ -558,7 +603,7 @@ h2{position:relative}
 <section class="paper" id="invite">
   <div class="wrap invite-grid">
     <figure class="invite-photo reveal">
-      <img src="assets/cake-hero.webp" alt="Bánh kem sinh nhật ba tầng" loading="lazy">
+      <img src="assets/cake-hero.webp" data-par="0.06" alt="Bánh kem sinh nhật ba tầng" loading="lazy">
       <figcaption>Bánh kem đã sẵn sàng, chỉ chờ người đến cắt.</figcaption>
     </figure>
     <div class="reveal">
@@ -896,6 +941,30 @@ function toast(msg) {
     if(e.isIntersecting&&opened){firework();setTimeout(()=>firework(),520);io.disconnect();}
   }),{threshold:.45});
   io.observe($("candles-sec"));
+})();
+
+/* Parallax theo cuộn + thanh tiến trình dải khách */
+(function(){
+  const els=[...document.querySelectorAll("[data-par]")];
+  let ticking=false;
+  function update(){
+    for(const el of els){
+      const r=el.getBoundingClientRect();
+      if(r.bottom<-80||r.top>innerHeight+80) continue;
+      const off=(r.top+r.height/2-innerHeight/2)*parseFloat(el.dataset.par);
+      if(el.tagName==="IMG") el.style.setProperty("--par",off.toFixed(1)+"px");
+      else el.style.transform=`translateY(${off.toFixed(1)}px)`;
+    }
+    ticking=false;
+  }
+  addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+  update();
+  const rail=$("guestRail"), bar=$("railBar");
+  rail.addEventListener("scroll",()=>{
+    const max=rail.scrollWidth-rail.clientWidth;
+    const pct=max>0?rail.scrollLeft/max:0;
+    bar.style.left=(pct*82)+"%";
+  },{passive:true});
 })();
 </script>
 </body>
