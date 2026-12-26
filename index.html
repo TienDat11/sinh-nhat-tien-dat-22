@@ -371,6 +371,50 @@ footer.reveal.in .big{transform:none}
 .envelope.open .flap{z-index:0}
 .age-ghost{right:.02em}
 
+
+/* ---------- Lớp animation hấp dẫn (vẫn một accent vàng) ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:72;background:var(--gold)}
+.dust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.dust i{position:absolute;bottom:-12px;border-radius:50%;background:var(--gold-soft);
+  opacity:0;animation:dustRise linear infinite}
+@keyframes dustRise{0%{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:.75}55%{opacity:.45}
+  100%{transform:translateY(-92vh) translateX(3.2vw);opacity:0}}
+.envelope{animation:envBreathe 4.6s ease-in-out infinite}
+.envelope.open{animation:none}
+@keyframes envBreathe{0%,100%{transform:translateY(0) rotate(-.35deg);
+  box-shadow:0 34px 70px rgba(0,0,0,.5)}
+  50%{transform:translateY(-9px) rotate(.35deg);box-shadow:0 48px 88px rgba(0,0,0,.58)}}
+.seal::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);
+  background-size:240% 100%;animation:sealShine 3.4s ease-in-out infinite}
+@keyframes sealShine{0%,55%{background-position:125% 0}90%,100%{background-position:-125% 0}}
+h2{position:relative}
+.eyebrow{position:relative}
+.eyebrow::after{content:"";display:block;height:1px;width:0;margin-top:.7rem;
+  background:var(--gold);transition:width 1.1s cubic-bezier(.22,1,.36,1) .15s}
+.eyebrow.in::after,.reveal.in .eyebrow::after{width:64px}
+.cal-grid .day.party{position:relative}
+.cal-grid .day.party::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:1.5px solid var(--gold);animation:partyRing 2.4s ease-out infinite}
+@keyframes partyRing{0%{transform:scale(.82);opacity:.95}70%,100%{transform:scale(1.28);opacity:0}}
+.countdown b.tick{animation:tickPop .45s cubic-bezier(.22,1,.36,1)}
+@keyframes tickPop{0%{transform:translateY(-7px);opacity:.35}100%{transform:none;opacity:1}}
+.hero-media{transform:translateY(var(--par,0px))}
+.letter-row img{transition:transform .8s cubic-bezier(.22,1,.36,1),box-shadow .8s}
+.letters.in .letter-row img{box-shadow:0 0 0 5px rgba(201,162,75,.18)}
+.rsvp-choices button{position:relative;overflow:hidden}
+.rsvp-choices button::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 40%,rgba(227,201,138,.28) 50%,transparent 60%);
+  background-size:240% 100%;background-position:125% 0;transition:background-position .9s ease}
+.rsvp-choices button:hover::after,.rsvp-choices button:active::after{background-position:-125% 0}
+.portrait .who strong{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.portrait:active .who strong{transform:translateY(-4px)}
+.candles .flame{animation:flick .16s ease-in-out infinite alternate,glowPulse 2.6s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 14px rgba(245,196,81,.75))}
+  50%{filter:drop-shadow(0 0 26px rgba(245,196,81,1))}}
+@media (prefers-reduced-motion:reduce){.dust{display:none}.envelope{animation:none}}
+
 @media (prefers-reduced-motion:reduce){.rail .portrait,.big-quote .w{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
@@ -398,9 +442,10 @@ footer.reveal.in .big{transform:none}
   </div>
 </div>
 
+<div id="progress" aria-hidden="true"></div>
 <main id="page">
 <!-- ================= HERO ================= -->
-<header class="hero dark">
+<header class="hero dark"><div class="dust" id="dust" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow rise"><span class="no">27.12</span>Chủ Nhật · Tuổi hai mươi hai</p>
@@ -821,6 +866,37 @@ function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
 }
+
+/* Bụi vàng bay lên trong hero + thanh tiến trình + parallax nhẹ */
+(function(){
+  const dust=$("dust");
+  for(let i=0;i<34;i++){const d=document.createElement("i");
+    const sz=2+Math.random()*3.4;
+    d.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;`+
+      `animation-duration:${9+Math.random()*11}s;animation-delay:${-Math.random()*14}s;`+
+      `opacity:0;filter:blur(${Math.random()<.4?1:0}px)`;
+    dust.appendChild(d);}
+  const bar=$("progress"), media=document.querySelector(".hero-media");
+  let ticking=false;
+  addEventListener("scroll",()=>{
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(()=>{
+      const max=document.documentElement.scrollHeight-innerHeight;
+      bar.style.width=(max>0?scrollY/max*100:0)+"%";
+      if(scrollY<innerHeight) media.style.setProperty("--par",(scrollY*.07)+"px");
+      ticking=false;
+    });
+  },{passive:true});
+  /* Giây đếm ngược nhảy nhẹ mỗi nhịp */
+  const sec=$("cdS"); let last=sec.textContent;
+  setInterval(()=>{ if(sec.textContent!==last){last=sec.textContent;
+    sec.classList.remove("tick"); void sec.offsetWidth; sec.classList.add("tick");} },240);
+  /* Pháo hoa chào khi cuộn tới phần thổi nến, một lần */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting&&opened){firework();setTimeout(()=>firework(),520);io.disconnect();}
+  }),{threshold:.45});
+  io.observe($("candles-sec"));
+})();
 </script>
 </body>
 </html>
