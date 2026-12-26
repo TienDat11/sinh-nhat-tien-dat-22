@@ -23,7 +23,7 @@
    no centered card stack, no glow, tokens only. */
 :root{
   --ink:#10131f; --ink-2:#171b2c; --paper:#f6f1e7; --paper-2:#efe6d4;
-  --gold:#c9a24b; --gold-soft:#e3c98a; --rose:#b4556e;
+  --gold:#c9a24b; --gold-soft:#e3c98a; --gold-deep:#8f6f27; --rose:#8f6f27;
   --text-dark:#1d1a14; --text-light:#f2ecdf;
   --muted-dark:rgba(29,26,20,.62); --muted-light:rgba(242,236,223,.64);
   --line-dark:rgba(29,26,20,.16); --line-light:rgba(242,236,223,.18);
@@ -203,7 +203,7 @@ section{padding:var(--s24) 0;position:relative}
   box-shadow:inset -8px 0 14px rgba(16,19,31,.18)}
 .candle:nth-child(2){height:142px}
 .candle::after{content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(-38deg,transparent 0 12px,rgba(180,85,110,.5) 12px 17px)}
+  background:repeating-linear-gradient(-38deg,transparent 0 12px,rgba(201,162,75,.45) 12px 17px)}
 .flame{position:absolute;left:50%;top:-36px;width:18px;height:30px;z-index:2;
   transform:translateX(-50%);transform-origin:50% 100%;
   background:radial-gradient(ellipse at 50% 80%,#fff6d8 0%,#f5c451 42%,#e07b24 78%,rgba(224,123,36,0) 100%);
@@ -325,6 +325,53 @@ body.opened .hero .rise.d4{animation-delay:.42s}
   .hero-meta div{flex:1 1 40%}
   .letter-row p{font-size:1.08rem}
 }
+
+
+/* ---------- Wow có kỷ luật: 3 khoảnh khắc, còn lại yên ---------- */
+.hero-media video,.invite-photo img{filter:saturate(.66) contrast(1.03) brightness(.97)}
+.portrait img{filter:saturate(.8) contrast(1.02)}
+.letter-row img{filter:saturate(.82)}
+body::after{content:"";position:fixed;inset:0;z-index:65;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.hero{background:radial-gradient(120% 90% at 78% 8%,#1d2238 0%,var(--ink) 58%)}
+.hero h1{overflow:hidden}
+body.opened .hero h1.rise{animation:maskUp 1.15s cubic-bezier(.22,1,.36,1) .1s forwards}
+@keyframes maskUp{from{opacity:0;transform:translateY(58%);clip-path:inset(0 0 100% 0)}
+  to{opacity:1;transform:none;clip-path:inset(0 0 -12% 0)}}
+body.opened .hero-media video{animation:videoSettle 2.6s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes videoSettle{from{transform:scale(1.13)}to{transform:scale(1)}}
+.age-ghost{background:linear-gradient(105deg,transparent 42%,rgba(227,201,138,.85) 50%,transparent 58%);
+  background-size:240% 100%;-webkit-background-clip:text;background-clip:text}
+body.opened .age-ghost{animation:foilSweep 2.4s ease .7s 1}
+@keyframes foilSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.rail .portrait{opacity:0;transform:translateY(34px) rotate(1.2deg);
+  transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+.rail.in .portrait{opacity:1;transform:none}
+.rail.in .portrait:nth-child(2){transition-delay:.09s}.rail.in .portrait:nth-child(3){transition-delay:.18s}
+.rail.in .portrait:nth-child(4){transition-delay:.27s}.rail.in .portrait:nth-child(5){transition-delay:.36s}
+.rail.in .portrait:nth-child(6){transition-delay:.45s}
+.big-quote .w{opacity:.14;transition:opacity .7s ease}
+.big-quote.in .w{opacity:1}
+.candles .flame{box-shadow:0 0 42px 14px rgba(245,196,81,.28)}
+.smoke-wisp{position:absolute;left:50%;top:-44px;width:8px;height:34px;z-index:2;
+  border-left:2px solid rgba(246,241,231,.0);border-radius:50%;opacity:0;pointer-events:none}
+.candles.out .smoke-wisp{animation:smoke 2.2s ease-out forwards}
+@keyframes smoke{0%{opacity:0;transform:translate(-50%,6px) rotate(0)}
+  25%{opacity:.75;border-color:rgba(246,241,231,.55)}
+  100%{opacity:0;transform:translate(-18%,-58px) rotate(14deg) scaleY(1.7)}}
+footer .big{overflow:hidden}
+footer.reveal .big{transform:translateY(36px);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+footer.reveal.in .big{transform:none}
+
+/* Túi bì thư che lá thư, chỉ lộ khi trồi lên */
+.envelope::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;z-index:2;
+  background:var(--paper);border-top:1px solid var(--line-dark);
+  clip-path:polygon(0 14%,50% 0,100% 14%,100% 100%,0 100%)}
+.flap{z-index:3}.env-body{z-index:3}.seal{z-index:4}
+.envelope.open .flap{z-index:0}
+.age-ghost{right:.02em}
+
+@media (prefers-reduced-motion:reduce){.rail .portrait,.big-quote .w{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -450,9 +497,9 @@ body.opened .hero .rise.d4{animation-delay:.42s}
     <h2 class="reveal" style="margin-top:var(--s4)">Ước một điều, <em>rồi thổi nến</em> cùng Đạt.</h2>
     <div class="candle-stage reveal">
       <div class="candles" id="candles" aria-hidden="true">
-        <div class="candle"><span class="flame"></span></div>
-        <div class="candle"><span class="flame"></span></div>
-        <div class="candle"><span class="flame"></span></div>
+        <div class="candle"><span class="flame"></span><span class="smoke-wisp"></span></div>
+        <div class="candle"><span class="flame"></span><span class="smoke-wisp"></span></div>
+        <div class="candle"><span class="flame"></span><span class="smoke-wisp"></span></div>
       </div>
       <button class="btn solid" id="blowBtn" type="button">
         <span class="fill" id="blowFill"></span><span id="blowLabel">Nhấn giữ để thổi nến</span>
@@ -499,7 +546,7 @@ body.opened .hero .rise.d4{animation-delay:.42s}
   </div>
 </section>
 
-<footer class="dark">
+<footer class="dark reveal">
   <div class="wrap">
     <p class="big">Hẹn gặp nhau<br><em>27.12.2026</em></p>
     <div class="cols">
@@ -617,7 +664,7 @@ $("icsBtn").addEventListener("click", () => {
 /* ---------- Pháo giấy (tiết chế: mở thiệp, thổi nến, RSVP) ---------- */
 const cv = $("confetti"), ctx = cv.getContext("2d");
 let parts = [], raf = null;
-const COLORS = ["#c9a24b","#e3c98a","#b4556e","#f6f1e7","#7d8aa8"];
+const COLORS = ["#c9a24b","#e3c98a","#f6f1e7","#a9853a"];
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
@@ -687,6 +734,13 @@ $("envelope").addEventListener("click", () => {
     observeReveals();
   }, 1750);
 });
+
+/* Câu trích dẫn sáng dần từng chữ */
+(function(){const q=document.querySelector(".big-quote");
+  q.innerHTML=q.innerHTML.replace(/>([^<]+)</g,(m,t)=>">"+t.split(/(\s+)/).map(w=>
+    w.trim()?`<span class="w">${w}</span>`:w).join("")+"<");
+  q.querySelectorAll(".w").forEach((w,i)=>w.style.transitionDelay=(i*55)+"ms");
+})();
 
 /* Reveal khi cuộn */
 function observeReveals() {
